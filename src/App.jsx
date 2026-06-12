@@ -8,33 +8,47 @@ const initialStudents = [
 
 function App() {
   const [students, setStudents] = useState(initialStudents)
-
-  // Naye student ki values yahan store hongi
   const [name, setName] = useState("")
   const [age, setAge] = useState("")
+  const [editId, setEditId] = useState(null)
+  const [editName, setEditName] = useState("")
+  const [editAge, setEditAge] = useState("")
 
   function addStudent() {
-    // Agar fields empty hain toh kuch mat karo
     if (name === "" || age === "") return
-
     const newStudent = {
       id: students.length + 1,
       name: name,
       age: age,
     }
-
     setStudents([...students, newStudent])
-
-    // Fields clear karo
     setName("")
     setAge("")
+  }
+
+  function deleteStudent(id) {
+    setStudents(students.filter(student => student.id !== id))
+  }
+
+  function startEdit(student) {
+    setEditId(student.id)
+    setEditName(student.name)
+    setEditAge(student.age)
+  }
+
+  function saveEdit(id) {
+    setStudents(students.map(student =>
+      student.id === id
+        ? { ...student, name: editName, age: editAge }
+        : student
+    ))
+    setEditId(null)
   }
 
   return (
     <div>
       <h1>Student Manager</h1>
 
-      {/* Add form */}
       <div>
         <input
           placeholder="Name"
@@ -49,21 +63,37 @@ function App() {
         <button onClick={addStudent}>Add Student</button>
       </div>
 
-      {/* Table */}
       <table border="1">
         <thead>
           <tr>
             <th>ID</th>
             <th>Name</th>
             <th>Age</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           {students.map(student => (
             <tr key={student.id}>
               <td>{student.id}</td>
-              <td>{student.name}</td>
-              <td>{student.age}</td>
+              {editId === student.id ? (
+                <>
+                  <td><input value={editName} onChange={(e) => setEditName(e.target.value)} /></td>
+                  <td><input value={editAge} onChange={(e) => setEditAge(e.target.value)} /></td>
+                  <td>
+                    <button onClick={() => saveEdit(student.id)}>Save</button>
+                  </td>
+                </>
+              ) : (
+                <>
+                  <td>{student.name}</td>
+                  <td>{student.age}</td>
+                  <td>
+                    <button onClick={() => startEdit(student)}>Edit</button>
+                    <button onClick={() => deleteStudent(student.id)}>Delete</button>
+                  </td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>
